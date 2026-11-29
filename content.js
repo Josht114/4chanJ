@@ -153,7 +153,12 @@
     }
   }
 
-  const autoMarking = () => (onThread ? settings.postMarkMode !== 'manual' : settings.mode === 'seen');
+  // Catalog (native or 4chan X): only opening a thread counts — you look over / hover the whole grid.
+  const isCatalog = () => /\/catalog\b/.test(location.pathname) || location.hash.includes('catalog') ||
+    !!document.querySelector('#threads > .thread, .catalog-thread');
+  const autoMarking = () => (onThread
+    ? settings.postMarkMode !== 'manual'
+    : settings.mode === 'seen' && !isCatalog());
 
   // "read" checkbox in each reply's header line
   function readCheckbox(it) {
@@ -374,7 +379,7 @@
     ? { key: 'postMarkMode', title: 'Mark replies as read',
         options: [['auto', 'Automatically (after ~1s on screen)'], ['manual', 'Manually (tick the checkbox)']] }
     : { key: 'mode', title: 'Count a thread as viewed when',
-        options: [['seen', 'I scroll past it'], ['opened', 'I open it']] };
+        options: [['seen', 'I scroll past it (board index only)'], ['opened', 'I open it']] };
   const panelTitle = document.createElement('div');
   panelTitle.className = 'cvh-panel-title';
   panelTitle.textContent = PANEL.title;

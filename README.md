@@ -12,7 +12,7 @@ Chrome extension (Manifest V3) for 4chan.
 
 ## Board index & catalog
 
-- **Hides threads you've already viewed.** A thread counts as viewed when you open it, or (by default) when it has been on screen for about 1.5 seconds. Threads you view during a visit are dimmed, and they're hidden the next time the page loads.
+- **Hides threads you've already viewed.** In the catalog, a thread only counts as viewed when you open it, so looking over or hovering the grid marks nothing. On the board index it also counts (by default) once it has been on screen for about 1.5 seconds. Threads you view during a visit are dimmed, and they're hidden the next time the page loads.
 - **Auto-refreshes when new threads appear.** It checks the board's `catalog.json` from the 4chan API every 60 seconds (you can change this). The page only reloads when there are new threads you haven't seen. It waits if you're typing (including a Quick Reply draft), have text selected, or scrolled or clicked in the last few seconds.
 - **Works with 4chan X.** It reads both the native layout and 4chan X's index and catalog. It watches the DOM, so it keeps working when 4chan X rebuilds the page. It doesn't touch 4chan X's own thread hiding.
 
