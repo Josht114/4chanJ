@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Seen Thread Hider",
+  "version": "1.0.0",
+  "description": "Hides threads you've already viewed on 4chan board/catalog pages and auto-refreshes when new threads appear. Works alongside 4chan X.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://a.4cdn.org/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Seen Thread Hider"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://boards.4chan.org/*", "https://boards.4channel.org/*"],
+      "js": ["content.js", "imagehover.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
