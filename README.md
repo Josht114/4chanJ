@@ -16,7 +16,7 @@ Chrome extension (Manifest V3) for 4chan.
 - **Auto-refreshes when new threads appear.** It checks the board's `catalog.json` from the 4chan API every 60 seconds (you can change this). The page only reloads when there are new threads you haven't seen. It waits if you're typing (including a Quick Reply draft), have text selected, or scrolled or clicked in the last few seconds.
 - **Works with 4chan X.** It reads both the native layout and 4chan X's index and catalog. It watches the DOM, so it keeps working when 4chan X rebuilds the page. It doesn't touch 4chan X's own thread hiding.
 
-A small bar in the bottom-left corner shows the status, a **Show viewed (N)** toggle to bring hidden threads back temporarily, a reload-now button, and a minimise button.
+A small bar in the bottom-left corner shows the status, a **Show viewed (N)** toggle to bring hidden threads back temporarily, ▲/▼ buttons to jump to the top or bottom of the page, a reload-now button, and a minimise button. The ▲/▼ buttons stay visible when the bar is minimised.
 
 ## Image hover
 

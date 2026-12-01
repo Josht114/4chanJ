@@ -366,6 +366,8 @@
   bar.innerHTML =
     '<span class="cvh-status"></span>' +
     '<button type="button" data-act="toggle" title="Show/hide what you have already viewed"></button>' +
+    '<button type="button" data-act="top" title="Scroll to top">▲</button>' +
+    '<button type="button" data-act="bottom" title="Scroll to bottom">▼</button>' +
     '<button type="button" data-act="refresh" title="Reload now">⟳</button>' +
     '<button type="button" data-act="settings" title="Settings">⚙</button>' +
     '<button type="button" data-act="min" title="Minimise">–</button>' +
@@ -405,7 +407,11 @@
 
   bar.addEventListener('click', (e) => {
     const act = e.target.dataset && e.target.dataset.act;
-    if (act === 'settings') {
+    if (act === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'bottom') {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    } else if (act === 'settings') {
       syncPanel();
       panel.hidden = !panel.hidden;
     } else if (act === 'toggle') {
