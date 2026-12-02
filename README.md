@@ -20,7 +20,7 @@ A small bar in the bottom-left corner shows the status, a **Show viewed (N)** to
 
 ## Image hover
 
-Hold the mouse over any thumbnail to see the full image beside the cursor, scaled to fit the window. This works in threads, on the board index, and on catalog thread previews. Videos (webm/mp4) play muted. Clicking still works as normal: it expands the image inline in threads and opens the thread from the catalog.
+Hold the mouse over any thumbnail to see the full image beside the cursor, scaled to fit the window. This works in threads, on the board index, and on catalog thread previews. Videos (webm/mp4) play muted. Clicking a thumbnail in a thread (or on the board index) enlarges it in place instead of opening it in a new tab. Click it again to shrink it back. Videos get playback controls and a **✕ close** link. Ctrl-click or middle-click still opens the file in a new tab. If 4chan's own or 4chan X's image expansion is on, that one handles the click instead. Clicking in the catalog still opens the thread.
 
 It works alongside 4chan X. If you've turned on 4chan X's own Image Hover, or 4chan's built-in "Image hover" setting, it lets that one show instead, so you never get two previews. It can be turned off in the popup.
 
@@ -36,6 +36,7 @@ After you edit any file, click the reload icon on the extension's card.
 
 - Enable or disable the extension
 - Turn image hover previews on or off
+- Turn click-to-enlarge on or off
 - Choose auto or manual marking of replies as read
 - Turn hiding read replies inside threads on or off, and set how often to check for new replies (minimum 10 seconds)
 - Choose what counts as viewed: scrolled past, or opened only

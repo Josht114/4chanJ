@@ -8,6 +8,7 @@ const DEFAULTS = {
   threadRefreshSec: 30,
   dimSeen: true,
   imageHover: true,
+  imageExpand: true,
   retentionDays: 14,
 };
 const $ = (id) => document.getElementById(id);

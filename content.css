@@ -102,3 +102,16 @@ body:not(.cvh-on) .cvh-check-wrap,
 .inlined .cvh-check-wrap,
 #qp .cvh-check-wrap,
 #hoverUI .cvh-check-wrap { display: none; }
+
+/* Click-to-expand images in threads */
+a.fileThumb > .cvh-expanded { display: none; height: auto; }
+a.fileThumb.cvh-open > .cvh-expanded { display: block; }
+a.fileThumb.cvh-open > img:not(.cvh-expanded) { display: none !important; }
+a.fileThumb.cvh-loading > img:not(.cvh-expanded) { opacity: 0.6; }
+a.fileThumb > .cvh-close {
+  display: none;
+  font-size: 11px;
+  margin-bottom: 2px;
+  cursor: pointer;
+}
+a.fileThumb.cvh-open > .cvh-close { display: inline-block; }

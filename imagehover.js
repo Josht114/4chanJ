@@ -9,7 +9,12 @@
   const board = m[1];
 
   let enabled = true;
-  const readSettings = (s) => { s = s || {}; enabled = s.enabled !== false && s.imageHover !== false; };
+  let expandEnabled = true;
+  const readSettings = (s) => {
+    s = s || {};
+    enabled = s.enabled !== false && s.imageHover !== false;
+    expandEnabled = s.enabled !== false && s.imageExpand !== false;
+  };
   chrome.storage.local.get('settings').then((st) => readSettings(st.settings));
   chrome.storage.onChanged.addListener((c, area) => {
     if (area === 'local' && c.settings) { readSettings(c.settings.newValue); if (!enabled) hide(); }
@@ -42,12 +47,13 @@
   // Work out what full-size file a thumbnail belongs to.
   function resolve(img) {
     if (img.closest('#cvh-hover, #cvh-bar')) return null;
-    if (img.classList.contains('expandedImg') || img.classList.contains('expanded-thumb')) return null;
+    if (img.classList.contains('expandedImg') || img.classList.contains('expanded-thumb') ||
+        img.classList.contains('cvh-expanded')) return null;
 
     // Threads and board index: <a class="fileThumb" href="full image"><img></a>
     const a = img.closest('a.fileThumb');
     if (a) {
-      if (a.querySelector('.expandedImg, video')) return null; // already expanded inline
+      if (a.querySelector('.expandedImg, video, .cvh-expanded')) return null; // already expanded inline
       const href = a.getAttribute('href');
       if (!href) return null;
       const file = a.closest('.file');
@@ -157,4 +163,52 @@
   document.addEventListener('mousedown', hide, true); // clicking expands / opens the thread
   window.addEventListener('blur', hide);
   window.addEventListener('scroll', () => { if (current && !current.matches(':hover')) hide(); }, { passive: true });
+
+  // ---------- click a thumbnail to expand it in place (instead of opening a new tab) ----------
+  function collapse(a) {
+    for (const el of a.querySelectorAll(':scope > .cvh-expanded, :scope > .cvh-close')) el.remove();
+    a.classList.remove('cvh-open', 'cvh-loading');
+    // if the big image pushed the post's top off screen, bring it back
+    const post = a.closest('.postContainer') || a;
+    if (post.getBoundingClientRect().top < 0) post.scrollIntoView();
+  }
+
+  function expand(a) {
+    const url = a.href;
+    const isVideo = /\.(webm|mp4)(\?|$)/i.test(url);
+    const el = document.createElement(isVideo ? 'video' : 'img');
+    el.className = 'cvh-expanded';
+    if (isVideo) Object.assign(el, { controls: true, autoplay: true, loop: true });
+    // fit the width of the page from where the image starts
+    const room = document.documentElement.clientWidth - a.getBoundingClientRect().left - 24;
+    el.style.maxWidth = `${Math.max(200, room)}px`;
+    // keep the thumbnail showing until the full file has loaded
+    a.classList.add('cvh-loading');
+    el.addEventListener(isVideo ? 'loadeddata' : 'load', () => {
+      a.classList.remove('cvh-loading');
+      a.classList.add('cvh-open');
+    }, { once: true });
+    el.addEventListener('error', () => collapse(a), { once: true });
+    el.src = url;
+    if (isVideo) {
+      const close = document.createElement('span');
+      close.className = 'cvh-close';
+      close.textContent = '✕ close';
+      a.appendChild(close);
+    }
+    a.appendChild(el);
+  }
+
+  // Runs after 4chan's and 4chan X's own handlers (window is last in the bubble path):
+  // if either already expanded the image, the click is defaultPrevented and we leave it alone.
+  window.addEventListener('click', (e) => {
+    if (!expandEnabled || e.defaultPrevented || e.button !== 0) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // keep "open in new tab" shortcuts
+    const a = e.target.closest && e.target.closest('a.fileThumb');
+    if (!a || a.closest('#qp, #cvh-hover')) return;
+    e.preventDefault();
+    if (e.target.tagName === 'VIDEO') return; // let the video's own controls work
+    if (a.querySelector(':scope > .cvh-expanded')) collapse(a);
+    else expand(a);
+  });
 })();
