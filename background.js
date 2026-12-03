@@ -40,6 +40,21 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
 });
 
+// Full post data for quote hover previews (posts that aren't on the page).
+const POST_FIELDS = ['no', 'resto', 'now', 'name', 'trip', 'id', 'sub', 'com', 'tim', 'ext', 'filename',
+  'w', 'h', 'tn_w', 'tn_h', 'spoiler', 'filedeleted'];
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (!msg || msg.type !== 'posts' || !BOARD_RE.test(msg.board || '') || !/^\d+$/.test(msg.no || '')) return;
+  respond(`https://a.4cdn.org/${msg.board}/thread/${msg.no}.json`, sendResponse, (data) => ({
+    posts: (data.posts || []).map((p) => {
+      const o = {};
+      for (const k of POST_FIELDS) if (p[k] !== undefined) o[k] = p[k];
+      return o;
+    }),
+  }));
+  return true;
+});
+
 // Drop history older than the retention period (per-thread post history would otherwise pile up).
 async function prune() {
   const all = await chrome.storage.local.get(null);

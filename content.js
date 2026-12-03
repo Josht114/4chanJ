@@ -238,7 +238,10 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       for (const no of onScreen) armSeenTimer(no, document.querySelector(`[data-cvh-obs="${no}"]`));
-      if (needsReload && !isBusy()) doReload();
+      // The only time we reload on our own: the moment you come back to the tab.
+      returnedAt = Date.now();
+      if (needsReload && !isBusy(true)) doReload();
+      else check(true);
     } else {
       save();
     }
@@ -271,17 +274,19 @@
 
   // ---------- user activity (so we don't reload under you) ----------
   let lastActivity = 0;
+  let returnedAt = 0; // when you last switched back to this tab
   for (const ev of ['keydown', 'mousedown', 'wheel', 'touchstart']) {
     window.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
   }
 
-  function isBusy() {
+  // onReturn: you just switched back to the tab, so recent scrolling/clicking elsewhere doesn't count.
+  function isBusy(onReturn) {
     const ae = document.activeElement;
     if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return true;
     for (const ta of document.querySelectorAll('textarea')) if (ta.value.trim()) return true; // QR draft
     const sel = window.getSelection();
     if (sel && sel.toString()) return true;
-    if (document.visibilityState === 'visible' && Date.now() - lastActivity < IDLE_MS) return true;
+    if (!onReturn && document.visibilityState === 'visible' && Date.now() - lastActivity < IDLE_MS) return true;
     return false;
   }
 
@@ -298,7 +303,9 @@
   const refreshOn = () => active() && !stopped &&
     (onThread ? settings.threadRefreshSec > 0 : settings.autoRefresh);
 
-  async function check() {
+  // Checks for new threads/replies. It never reloads a tab you're looking at: a reload waits until
+  // you next come back to the tab (onReturn), so the page never changes under you.
+  async function check(onReturn) {
     clearTimeout(refreshTimer);
     if (refreshOn()) {
       let res;
@@ -328,7 +335,11 @@
           newCount = fresh.length;
           if (newCount) needsReload = true;
         }
-        if (needsReload && !isBusy()) return doReload();
+        // (only if the check came back quickly, so the page doesn't change once you've started reading)
+        if (needsReload && onReturn === true && document.visibilityState === 'visible' &&
+            Date.now() - returnedAt < 3000 && !isBusy(true)) {
+          return doReload();
+        }
       } else {
         statusText = 'API error';
       }
@@ -340,16 +351,10 @@
     clearTimeout(refreshTimer);
     if (!refreshOn()) { nextCheckAt = 0; updateBar(); return; }
     const base = onThread ? Math.max(10, settings.threadRefreshSec) : Math.max(15, settings.refreshSec);
-    // when a reload is waiting on you being idle, retry sooner
-    const ms = needsReload ? 3000 : base * 1000;
+    const ms = base * 1000;
     nextCheckAt = Date.now() + ms;
-    refreshTimer = setTimeout(needsReload ? tryPendingReload : check, ms);
+    refreshTimer = setTimeout(check, ms);
     updateBar();
-  }
-
-  function tryPendingReload() {
-    if (!isBusy()) return doReload();
-    schedule();
   }
 
   async function doReload() {
@@ -436,7 +441,7 @@
     let s = statusText;
     if (!s) {
       if (!refreshOn()) s = 'Auto-refresh off';
-      else if (needsReload) s = `${newCount} new — waiting until idle`;
+      else if (needsReload) s = `${newCount} new — reloads when you return`;
       else if (nextCheckAt) s = `Next check ${Math.max(0, Math.round((nextCheckAt - Date.now()) / 1000))}s`;
       else s = 'Watching…';
     }

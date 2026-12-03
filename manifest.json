@@ -15,7 +15,7 @@
   "content_scripts": [
     {
       "matches": ["https://boards.4chan.org/*", "https://boards.4channel.org/*"],
-      "js": ["content.js", "imagehover.js"],
+      "js": ["content.js", "imagehover.js", "quotehover.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
     }

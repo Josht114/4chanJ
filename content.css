@@ -66,6 +66,26 @@ body:not(.cvh-on) #cvh-bar { display: none; }
   object-fit: contain;
 }
 
+/* Quote hover preview */
+#cvh-qp {
+  position: fixed;
+  z-index: 2147483001;
+  pointer-events: none;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  background: #d6daf0;
+  border: 1px solid #b7c5d9;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+}
+#cvh-qp[hidden] { display: none; }
+#cvh-qp > .post { display: block; margin: 0; padding: 0; border: 0; background: transparent; max-width: none; }
+#cvh-qp .file { overflow: hidden; }
+#cvh-qp .cvh-qp-thumb { float: left; margin: 3px 20px 5px 0; max-width: 250px; height: auto; }
+#cvh-qp .postMessage { margin: 8px 16px 8px 0; overflow-wrap: anywhere; }
+#cvh-qp .cvh-qp-missing { padding: 6px; font-style: italic; }
+
 /* Settings panel (opened from the cog in the bar) */
 #cvh-panel {
   position: absolute;
@@ -101,4 +121,5 @@ body:not(.cvh-on) .cvh-check-wrap,
 .inline .cvh-check-wrap,
 .inlined .cvh-check-wrap,
 #qp .cvh-check-wrap,
+#cvh-qp .cvh-check-wrap,
 #hoverUI .cvh-check-wrap { display: none; }

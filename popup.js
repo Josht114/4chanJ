@@ -8,6 +8,7 @@ const DEFAULTS = {
   threadRefreshSec: 30,
   dimSeen: true,
   imageHover: true,
+  quoteHover: true,
   retentionDays: 14,
 };
 const $ = (id) => document.getElementById(id);
