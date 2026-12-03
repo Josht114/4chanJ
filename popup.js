@@ -8,6 +8,7 @@ const DEFAULTS = {
   threadRefreshSec: 30,
   dimSeen: true,
   imageHover: true,
+  imageExpand: true,
   quoteHover: true,
   retentionDays: 14,
 };
